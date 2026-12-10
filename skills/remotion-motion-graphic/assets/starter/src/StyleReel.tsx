@@ -23,6 +23,9 @@ const OVERRIDES: Partial<Record<StyleId, Parameters<typeof styleDefaults>[1]>> =
     prev: 'EBISU',
     next: 'HARAJUKU',
     snow: true,
+    palette: 'dusk',
+    subject: 'dog',
+    vehicle: 'train',
   },
   minecraft: {lines: ['block by block', 'home.']},
   'stick-figure': {

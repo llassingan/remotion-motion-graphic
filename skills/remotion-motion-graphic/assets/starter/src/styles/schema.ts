@@ -30,4 +30,8 @@ export const sceneSchema = z.object({
   prev: z.string(),
   next: z.string(),
   snow: z.boolean(),
+  // Optional generic style controls — older props files without them stay valid.
+  palette: z.string().optional(),
+  subject: z.string().optional(),
+  vehicle: z.string().optional(),
 });

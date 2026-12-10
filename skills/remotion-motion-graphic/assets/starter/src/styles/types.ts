@@ -48,6 +48,10 @@ export type SceneProps = {
   prev: string;
   next: string;
   snow: boolean;
+  // generic style controls (optional; styles that don't use them ignore them)
+  palette?: string;
+  subject?: string;
+  vehicle?: string;
 };
 
 export const DEFAULT_SCENE: SceneProps = {
@@ -86,6 +90,9 @@ export const DEFAULT_SCENE: SceneProps = {
   prev: 'EBISU',
   next: 'HARAJUKU',
   snow: true,
+  palette: 'dusk',
+  subject: 'dog',
+  vehicle: 'train',
 };
 
 export const STYLE_META: Record<

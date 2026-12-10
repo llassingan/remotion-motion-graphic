@@ -112,20 +112,34 @@ Inputs: `title`, `subtitle` (header, shown uppercase), `breakdownLabels`
 Taste: short plain labels. Notes are facts or one dry joke, never slogans.
 Keep the dark backdrop and right-hand label column.
 
-## low-poly — PS1-era station scene
+## low-poly — PS1 pixel scene
 
 Best for: true, slightly sad/strange short stories.
 
-Rendered at 360×640 and scaled 3× (crisp pixels), warm dusk palette, a
-cream dog waiting on a platform, a train braking in and pulling away, then
-snow (time has passed) when `snow` is true.
+The *style* is the delivery, not one scene: rendered at 360×640 and scaled
+3× (crisp pixels), flat layered polygons, dither overlay, a pixel-font sign,
+and bold yellow stroke captions. The backdrop is **procedural**: `seed`
+regenerates the ridge silhouettes, stars, and lamp position, and `palette`
+picks the sky/ridge/platform colours — so two videos with different seeds
+never share a background.
 
 Inputs: `lines` (2 captions: setup ~0.3s, turn ~2.6s; lowercase, no full
-stops), `sign`, `prev`, `next` (station sign; pixel font — letters,
-digits, spaces, dots, dashes only; ≤10 chars print large), `snow`.
+stops), `sign`, `prev`, `next` (sign; pixel font — letters, digits, spaces,
+dots, dashes only; ≤10 chars print large), `snow` (snow after the turn),
+`seed` (background variation; also used by `dan-koe`), `palette`
+(`dusk` default | `day` | `night`; unknown values fall back to `dusk`),
+`subject` (`dog` default | `none`), `vehicle` (`train` default | `none`).
+`palette`/`subject`/`vehicle` are optional — older props files without them
+stay valid and get the demo defaults.
 
-Timeline: dog waits 0–1.2s, train hides him 1.2–2.67s, revealed 2.67s,
-head turn 3.45–3.95s. For a partial reel, start around 2.75s.
+Demo variant: `palette: "dusk"`, `subject: "dog"`, `vehicle: "train"`,
+`snow: true` is the cream dog waiting on a platform while a train brakes in
+and pulls away (as on the style sheet). For a fresh scene, change `seed` /
+`palette` and set `subject`/`vehicle` to `"none"` as needed — do not reuse
+the Shibuya dog unless the story is about waiting.
+
+Timeline (demo variant): dog waits 0–1.2s, train hides him 1.2–2.67s,
+revealed 2.67s, head turn 3.45–3.95s. For a partial reel, start around 2.75s.
 
 ## minecraft — voxel cottage build
 

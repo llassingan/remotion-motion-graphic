@@ -38,6 +38,14 @@ the rest are ignored. Because the Zod schema requires every field, a
 | `prev` | string | `EBISU` | low-poly |
 | `next` | string | `HARAJUKU` | low-poly |
 | `snow` | boolean | `true` | low-poly (snow after the train) |
+| `palette` | string, optional | `dusk` | low-poly colour preset (`dusk` \| `day` \| `night`) |
+| `subject` | string, optional | `dog` | low-poly subject (`dog` \| `none`) |
+| `vehicle` | string, optional | `train` | low-poly vehicle (`train` \| `none`) |
+
+`palette`/`subject`/`vehicle` are optional in the Zod schema: props files
+written before they existed (the original 28 fields) remain valid and fall
+back to the demo defaults above. `seed` also varies the low-poly backdrop
+(ridges, stars, lamp), not just the `dan-koe` tree.
 
 ## Style IDs
 
@@ -90,3 +98,7 @@ Prefer the files in `examples/scene-props/` — they are complete and valid.
 2. Add it to the Zod object in `schema.ts`.
 3. Use it in the style component(s).
 4. Update every file in `examples/scene-props/` (all 28+ fields, all styles).
+   Exception: an **optional** generic control (e.g. `palette`) may use
+   `.optional()` in the Zod schema — then only the relevant style's example
+   needs it, and older props files keep validating. Components must fall
+   back to the `DEFAULT_SCENE` value when it is missing.
