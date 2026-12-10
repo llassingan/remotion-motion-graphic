@@ -15,6 +15,10 @@ OpenCode, and 40+ agents that support the
 > starter project, mengisi props sesuai gaya, preview, dan render MP4.
 > Semua gaya 1080×1920, 30 fps, frame-driven.
 
+> **Porting:** Isi repo ini di-porting dari
+> [artemnovitckii/claude-animation-skills](https://github.com/artemnovitckii/claude-animation-skills/tree/main),
+> lalu diadaptasi untuk Remotion.
+
 ## Styles
 
 | ID | Look | Best for |
