@@ -1,0 +1,11 @@
+{
+  "name": "remotion-motion-graphic-skills",
+  "description": "Remotion motion-graphic style system as an agent skill: 10 selectable video styles with a shared scene schema, starter project, and examples.",
+  "plugins": [
+    {
+      "name": "remotion-motion-graphic",
+      "source": ".",
+      "description": "Create Remotion motion graphics in 10 selectable styles (graph, minimal, dan-koe, kurzgesagt, map-route, breakdown, low-poly, minecraft, stick-figure, zach)."
+    }
+  ]
+}

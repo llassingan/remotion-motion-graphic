@@ -1,0 +1,79 @@
+{
+  "style": "zach",
+  "lines": [
+    "could ancient armour",
+    "stop an arrow?",
+    "mostly."
+  ],
+  "durationSeconds": 4.4,
+  "label": "Followers",
+  "values": [
+    1.2,
+    2.1,
+    3.4,
+    5,
+    9,
+    24,
+    51,
+    78,
+    100
+  ],
+  "labels": [
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "May",
+    "Jun",
+    "Jul",
+    "Aug",
+    "Sep"
+  ],
+  "final": 100000,
+  "prefix": "",
+  "suffix": "",
+  "decimals": 0,
+  "dark": false,
+  "steps": 5,
+  "depth": 9,
+  "seed": 5,
+  "light": false,
+  "tag": "They all fit",
+  "destination": "Iron Yard Gym",
+  "minutes": 9,
+  "distance": 2.8,
+  "unit": "km",
+  "accent": "#2f7cf6",
+  "title": "Phone",
+  "subtitle": "Exploded view",
+  "breakdownLabels": [
+    [
+      "Cover glass",
+      "toughened · 0.6 mm"
+    ],
+    [
+      "OLED display",
+      "6.3 in · 120 Hz"
+    ],
+    [
+      "Titanium frame",
+      "grade 5 · 7.8 mm"
+    ],
+    [
+      "Logic board",
+      "3 nm chip · 8 GB"
+    ],
+    [
+      "Battery",
+      "3,582 mAh"
+    ],
+    [
+      "Back glass",
+      "matte · magnet ring"
+    ]
+  ],
+  "sign": "SHIBUYA",
+  "prev": "EBISU",
+  "next": "HARAJUKU",
+  "snow": true
+}

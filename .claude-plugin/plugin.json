@@ -1,0 +1,8 @@
+{
+  "name": "remotion-motion-graphic",
+  "version": "1.0.0",
+  "description": "Remotion motion-graphic style system: 10 selectable styles, shared SceneProps schema, starter project, and render workflow.",
+  "skills": [
+    "./skills/remotion-motion-graphic"
+  ]
+}
