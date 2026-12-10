@@ -12,7 +12,14 @@ export const Breakdown: React.FC<SceneProps> = ({
   subtitle,
   breakdownLabels,
   accent,
+  palette,
+  layerColors,
 }) => {
+  const isLight = palette === 'light';
+  const ink = isLight ? '#171a1e' : '#e9e6e1';
+  const subInk = isLight ? '#5d646c' : '#7d828a';
+  const nameInk = isLight ? '#171a1e' : '#f3f1ed';
+  const noteInk = isLight ? '#5d646c' : '#8b9098';
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
 
@@ -34,8 +41,9 @@ export const Breakdown: React.FC<SceneProps> = ({
   return (
     <AbsoluteFill
       style={{
-        background:
-          'radial-gradient(ellipse 80% 55% at 42% 48%, #2a2d33 0%, #16181b 55%, #0a0b0d 100%)',
+        background: isLight
+          ? 'radial-gradient(ellipse 80% 55% at 42% 48%, #f4f1ec 0%, #e3ded6 55%, #d4cec2 100%)'
+          : 'radial-gradient(ellipse 80% 55% at 42% 48%, #2a2d33 0%, #16181b 55%, #0a0b0d 100%)',
         fontFamily: FONT.inter,
       }}
     >
@@ -48,11 +56,11 @@ export const Breakdown: React.FC<SceneProps> = ({
           fontWeight: 500,
           fontSize: 26,
           letterSpacing: '0.16em',
-          color: '#7d828a',
+          color: subInk,
           textTransform: 'uppercase',
         }}
       >
-        <b style={{color: '#e9e6e1', fontWeight: 500}}>{title}</b> / {subtitle}
+        <b style={{color: ink, fontWeight: 500}}>{title}</b> / {subtitle}
       </div>
 
       <div style={{position: 'absolute', inset: 0, perspective: 1800, perspectiveOrigin: '42% 48%'}}>
@@ -68,6 +76,7 @@ export const Breakdown: React.FC<SceneProps> = ({
           }}
         >
           {Array.from({length: LAYERS}, (_, i) => {
+            const lc = layerColors?.[i];
             const z = zOf(i);
             const base: React.CSSProperties = {
               position: 'absolute',
@@ -162,7 +171,7 @@ export const Breakdown: React.FC<SceneProps> = ({
                   key={i}
                   style={{
                     ...base,
-                    background: 'linear-gradient(145deg, #7b8189, #3d4248 48%, #6c727a)',
+                    background: lc ?? 'linear-gradient(145deg, #7b8189, #3d4248 48%, #6c727a)',
                     border: '3px solid rgba(220,225,230,.5)',
                   }}
                 >
@@ -183,7 +192,7 @@ export const Breakdown: React.FC<SceneProps> = ({
                   key={i}
                   style={{
                     ...base,
-                    background: 'linear-gradient(145deg, #143528, #0d241b)',
+                    background: lc ?? 'linear-gradient(145deg, #143528, #0d241b)',
                     border: '2px solid rgba(90,140,110,.35)',
                   }}
                 >
@@ -225,7 +234,7 @@ export const Breakdown: React.FC<SceneProps> = ({
                   key={i}
                   style={{
                     ...base,
-                    background: '#17191c',
+                    background: lc ?? '#17191c',
                     border: '2px solid #2d3136',
                   }}
                 >
@@ -262,7 +271,7 @@ export const Breakdown: React.FC<SceneProps> = ({
                 key={i}
                 style={{
                   ...base,
-                  background: 'linear-gradient(145deg, #30353b, #15171a 60%, #24282d)',
+                  background: lc ?? 'linear-gradient(145deg, #30353b, #15171a 60%, #24282d)',
                   border: '2px solid rgba(220,225,230,.18)',
                 }}
               >
@@ -357,7 +366,7 @@ export const Breakdown: React.FC<SceneProps> = ({
                 fontSize: 31,
                 lineHeight: 1.05,
                 letterSpacing: '-0.01em',
-                color: '#f3f1ed',
+                color: nameInk,
               }}
             >
               {name}
@@ -368,7 +377,7 @@ export const Breakdown: React.FC<SceneProps> = ({
                 fontFamily: FONT.mono,
                 fontWeight: 500,
                 fontSize: 20,
-                color: '#8b9098',
+                color: noteInk,
               }}
             >
               {note}

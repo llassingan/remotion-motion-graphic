@@ -2,7 +2,7 @@ import React, {useMemo} from 'react';
 import {AbsoluteFill, useCurrentFrame, useVideoConfig} from 'remotion';
 import {FONT} from './fonts';
 import type {SceneProps} from './types';
-import {clamp, easeOutCubic, mulberry32, range} from './util';
+import {clamp, easeOutCubic, isDarkHex, mulberry32, range} from './util';
 
 type Seg = {
   x: number;
@@ -13,13 +13,14 @@ type Seg = {
   parent: number | null;
 };
 
-export const DanKoe: React.FC<SceneProps> = ({lines, depth, seed, light}) => {
+export const DanKoe: React.FC<SceneProps> = ({lines, depth, seed, light, palette, background, foreground}) => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
 
-  const bg = light ? '#ffffff' : '#000000';
-  const fg = light ? '#111111' : '#f2f2f2';
-  const dot = light ? '#000000' : '#ffffff';
+  const isLight = background ? !isDarkHex(background) : palette === 'light' ? true : palette === 'dark' ? false : light;
+  const bg = background || (isLight ? '#ffffff' : '#000000');
+  const fg = foreground || (isLight ? '#111111' : '#f2f2f2');
+  const dot = foreground || (isLight ? '#000000' : '#ffffff');
 
   const DEPTH = Math.round(clamp(depth, 6, 10));
   const T0 = 0.3;

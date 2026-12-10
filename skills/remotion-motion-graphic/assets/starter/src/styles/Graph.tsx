@@ -7,6 +7,7 @@ import {
   easeInOutCubic,
   easeOutCubic,
   fmtNumber,
+  isDarkHex,
   range,
   slicePolyline,
   type Pt,
@@ -21,15 +22,25 @@ export const Graph: React.FC<SceneProps> = ({
   suffix,
   decimals,
   dark,
+  palette,
+  background,
+  foreground,
 }) => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
 
-  const bg = dark ? '#000000' : '#ffffff';
-  const fg = dark ? '#ffffff' : '#000000';
-  const mute = dark ? '#8a8a8a' : '#8c8c8c';
-  const axis = dark ? '#707070' : '#a3a3a3';
-  const grid = dark ? '#262626' : '#e6e6e6';
+  const isDark = background
+    ? isDarkHex(background)
+    : palette === 'dark'
+      ? true
+      : palette === 'light'
+        ? false
+        : dark;
+  const bg = background || (isDark ? '#000000' : '#ffffff');
+  const fg = foreground || (isDark ? '#ffffff' : '#000000');
+  const mute = isDark ? '#8a8a8a' : '#8c8c8c';
+  const axis = isDark ? '#707070' : '#a3a3a3';
+  const grid = isDark ? '#262626' : '#e6e6e6';
 
   const X0 = 120;
   const X1 = 940;

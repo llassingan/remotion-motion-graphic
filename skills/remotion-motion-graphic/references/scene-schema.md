@@ -38,14 +38,22 @@ the rest are ignored. Because the Zod schema requires every field, a
 | `prev` | string | `EBISU` | low-poly |
 | `next` | string | `HARAJUKU` | low-poly |
 | `snow` | boolean | `true` | low-poly (snow after the train) |
-| `palette` | string, optional | `dusk` | low-poly colour preset (`dusk` \| `day` \| `night`) |
-| `subject` | string, optional | `dog` | low-poly subject (`dog` \| `none`) |
+| `palette` | string, optional | per style | colour preset (meaning is per-style; see catalog) |
+| `subject` | string, optional | per style | subject/build preset (meaning is per-style) |
 | `vehicle` | string, optional | `train` | low-poly vehicle (`train` \| `none`) |
+| `background` | string, optional | — | hex page colour (flat styles, map-route) |
+| `foreground` | string, optional | — | hex ink colour (graph, minimal, dan-koe) |
+| `bodies` | array, optional | — | kurzgesagt generic bodies `{label, size, colors[], labelColor?, bands?, rings?}` |
+| `routePoints` | array, optional | demo route | map-route `[[x, z], …]` route |
+| `mapLabels` | array, optional | demo labels | map-route `[{text, x, z, at?}]` labels |
+| `layerColors` | array, optional | — | breakdown per-layer slab colours (6) |
 
-`palette`/`subject`/`vehicle` are optional in the Zod schema: props files
+All fields in the second block are optional in the Zod schema: props files
 written before they existed (the original 28 fields) remain valid and fall
-back to the demo defaults above. `seed` also varies the low-poly backdrop
-(ridges, stars, lamp), not just the `dan-koe` tree.
+back to each style's demo defaults. Per-style preset names for `palette`
+and `subject` are in `style-catalog.md`. `seed` varies generated scenery
+per style: dan-koe tree shape, low-poly ridges/stars/lamp, kurzgesagt
+stars, map-route city, minecraft clouds, stick-figure clouds, zach mesas.
 
 ## Style IDs
 

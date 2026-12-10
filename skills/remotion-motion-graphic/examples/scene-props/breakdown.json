@@ -71,5 +71,6 @@
   "sign": "SHIBUYA",
   "prev": "EBISU",
   "next": "HARAJUKU",
-  "snow": true
+  "snow": true,
+  "palette": "dark"
 }

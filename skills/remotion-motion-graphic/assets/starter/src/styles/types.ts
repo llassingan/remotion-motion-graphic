@@ -13,6 +13,16 @@ export const STYLE_IDS = [
 
 export type StyleId = (typeof STYLE_IDS)[number];
 
+export type SceneBody = {
+  label: string;
+  /** Relative diameter; bodies are scaled to fit the frame together. */
+  size: number;
+  colors: string[];
+  labelColor?: string;
+  bands?: boolean;
+  rings?: boolean;
+};
+
 export type SceneProps = {
   style: StyleId;
   lines: string[];
@@ -52,6 +62,12 @@ export type SceneProps = {
   palette?: string;
   subject?: string;
   vehicle?: string;
+  background?: string;
+  foreground?: string;
+  bodies?: SceneBody[];
+  routePoints?: [number, number][];
+  mapLabels?: {text: string; x: number; z: number; at?: number}[];
+  layerColors?: string[];
 };
 
 export const DEFAULT_SCENE: SceneProps = {

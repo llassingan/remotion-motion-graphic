@@ -2,7 +2,7 @@ import React from 'react';
 import {AbsoluteFill, useCurrentFrame, useVideoConfig} from 'remotion';
 import {FONT} from './fonts';
 import type {SceneProps} from './types';
-import {clamp, easeOutCubic, range} from './util';
+import {clamp, easeOutCubic, mulberry32, range} from './util';
 
 const Stick: React.FC<{
   x: number;
@@ -92,7 +92,59 @@ const Stick: React.FC<{
   );
 };
 
-export const StickFigure: React.FC<SceneProps> = ({lines}) => {
+type SfPalette = {sky: [string, string, string]; sea: [string, string]; deck: [string, string]; bg: string; sun: string};
+
+const SF_PALETTES: Record<string, SfPalette> = {
+  day: {
+    sky: ['#8fd3f4', '#ffe9a8', '#ffc46b'],
+    sea: ['#3f9cc9', '#1f6f9c'],
+    deck: ['#c98f55', '#8a5a30'],
+    bg: '#ffe9a8',
+    sun: '#ffd76b',
+  },
+  sunset: {
+    sky: ['#3b2a63', '#e88a5a', '#f7b267'],
+    sea: ['#274b73', '#16283f'],
+    deck: ['#8a5a38', '#5f3d24'],
+    bg: '#e88a5a',
+    sun: '#ffb26b',
+  },
+  night: {
+    sky: ['#050914', '#101a33', '#22334e'],
+    sea: ['#16283f', '#0c1626'],
+    deck: ['#4a3524', '#33241a'],
+    bg: '#101a33',
+    sun: '#eaf2ff',
+  },
+};
+
+type CharCfg = {
+  x: number;
+  y: number;
+  bob: number;
+  scale?: number;
+  flip?: boolean;
+  hat?: boolean;
+  patch?: boolean;
+  raiseArm?: boolean;
+  shirt: string;
+  accent: string;
+};
+
+// Character presets — the demo is "pirates"; the Stick primitive is the style.
+const CHAR_PRESETS: Record<string, CharCfg[]> = {
+  pirates: [
+    {x: 330, y: 1520, bob: 1, scale: 1.18, hat: true, patch: true, raiseArm: true, shirt: '#1f2a44', accent: '#ffffff'},
+    {x: 720, y: 1530, bob: -1, scale: 0.96, flip: true, shirt: '#c94a3a', accent: '#f2d14b'},
+  ],
+  duo: [
+    {x: 330, y: 1520, bob: 1, scale: 1.18, raiseArm: true, shirt: '#2f7cf6', accent: '#ffffff'},
+    {x: 720, y: 1530, bob: -1, scale: 0.96, flip: true, shirt: '#e8604c', accent: '#f2d14b'},
+  ],
+  solo: [{x: 540, y: 1560, bob: 1, scale: 1.25, raiseArm: true, shirt: '#2f7cf6', accent: '#ffffff'}],
+};
+
+export const StickFigure: React.FC<SceneProps> = ({lines, palette, subject, seed}) => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
   const t = frame / fps;
@@ -105,38 +157,41 @@ export const StickFigure: React.FC<SceneProps> = ({lines}) => {
   const raise = easeOutCubic(range(t, 2.35, 2.8));
   const glow = clamp((t - 2.6) / 0.4);
 
+  const pal = SF_PALETTES[(palette ?? 'day').toLowerCase()] ?? SF_PALETTES.day;
+  const chars = CHAR_PRESETS[subject ?? 'pirates'] ?? CHAR_PRESETS.pirates;
+  const clouds = React.useMemo(() => {
+    const rnd = mulberry32(seed ?? 5);
+    return Array.from({length: 3}, () => ({x: 80 + rnd() * 760, y: 210 + rnd() * 180, s: 0.6 + rnd() * 0.6}));
+  }, [seed]);
+
   return (
-    <AbsoluteFill style={{backgroundColor: '#ffe9a8', overflow: 'hidden'}}>
+    <AbsoluteFill style={{backgroundColor: pal.bg, overflow: 'hidden'}}>
       <svg width={1080} height={1920} viewBox="0 0 1080 1920">
         <defs>
           <linearGradient id="sf-sky" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#8fd3f4" />
-            <stop offset="0.45" stopColor="#ffe9a8" />
-            <stop offset="1" stopColor="#ffc46b" />
+            <stop offset="0" stopColor={pal.sky[0]} />
+            <stop offset="0.45" stopColor={pal.sky[1]} />
+            <stop offset="1" stopColor={pal.sky[2]} />
           </linearGradient>
           <linearGradient id="sf-sea" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#3f9cc9" />
-            <stop offset="1" stopColor="#1f6f9c" />
+            <stop offset="0" stopColor={pal.sea[0]} />
+            <stop offset="1" stopColor={pal.sea[1]} />
           </linearGradient>
           <linearGradient id="sf-deck" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#c98f55" />
-            <stop offset="1" stopColor="#8a5a30" />
+            <stop offset="0" stopColor={pal.deck[0]} />
+            <stop offset="1" stopColor={pal.deck[1]} />
           </linearGradient>
         </defs>
 
         <rect width={1080} height={1920} fill="url(#sf-sky)" />
 
         {/* sun */}
-        <circle cx={880} cy={330} r={110} fill="#ffd76b" opacity={0.95} />
-        <circle cx={880} cy={330} r={150} fill="#ffd76b" opacity={0.18} />
+        <circle cx={880} cy={330} r={110} fill={pal.sun} opacity={0.95} />
+        <circle cx={880} cy={330} r={150} fill={pal.sun} opacity={0.18} />
 
-        {/* clouds */}
-        {[
-          [120, 260, 1.1],
-          [640, 210, 0.8],
-          [420, 380, 0.6],
-        ].map(([x, y, s], i) => (
-          <g key={i} transform={`translate(${x + Math.sin(t * 0.2 + i) * 14} ${y}) scale(${s})`}>
+        {/* clouds (seeded) */}
+        {clouds.map((c, i) => (
+          <g key={i} transform={`translate(${c.x + Math.sin(t * 0.2 + i) * 14} ${c.y}) scale(${c.s})`}>
             <ellipse cx={0} cy={0} rx={110} ry={46} fill="#ffffff" opacity={0.9} />
             <ellipse cx={-70} cy={14} rx={70} ry={36} fill="#ffffff" opacity={0.9} />
             <ellipse cx={80} cy={18} rx={80} ry={34} fill="#ffffff" opacity={0.9} />
@@ -171,27 +226,25 @@ export const StickFigure: React.FC<SceneProps> = ({lines}) => {
         <rect x={940} y={780} width={34} height={620} fill="#7a4d28" />
         <path d="M958,800 Q760,980 620,1220" fill="none" stroke="#e8d7b8" strokeWidth={8} opacity={0.7} />
 
-        {/* glow behind captain */}
-        <circle cx={340} cy={1180} r={220} fill="#ffd76b" opacity={0.18 + glow * 0.18} />
+        {/* glow behind the raising character */}
+        {chars[0]?.raiseArm && (
+          <circle cx={chars[0].x + 10} cy={1180} r={220} fill={pal.sun} opacity={0.18 + glow * 0.18} />
+        )}
 
-        <Stick
-          x={330}
-          y={1520 + bob}
-          scale={1.18}
-          hat
-          patch
-          raise={raise}
-          shirt="#1f2a44"
-          accent="#ffffff"
-        />
-        <Stick
-          x={720}
-          y={1530 - bob}
-          scale={0.96}
-          flip
-          shirt="#c94a3a"
-          accent="#f2d14b"
-        />
+        {chars.map((c, i) => (
+          <Stick
+            key={i}
+            x={c.x}
+            y={c.y + bob * c.bob}
+            scale={c.scale}
+            flip={c.flip}
+            hat={c.hat}
+            patch={c.patch}
+            raise={c.raiseArm ? raise : 0}
+            shirt={c.shirt}
+            accent={c.accent}
+          />
+        ))}
 
         {/* captions */}
         {[captions[0], captions[1] ?? captions[0], payoff].map((text, i) => (
