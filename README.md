@@ -1,8 +1,11 @@
 # remotion-motion-graphic-skills
 
 A Remotion motion-graphic **style system** packaged as an installable agent
-skill. Pick one of 10 video styles, fill shared scene props, preview in
-Remotion Studio, render MP4. Works with Claude Code, Codex, Cursor,
+skill. Pick one of 10 style *grammars* (palette logic, motif, motion,
+caption voice), design a new scene in it — your own background, subject,
+and words — preview in Remotion Studio, render MP4. The bundled demo
+scenes and contact sheet illustrate each grammar once; they are never
+templates to ship. Works with Claude Code, Codex, Cursor,
 OpenCode, and 40+ agents that support the
 [Agent Skills](https://agentskills.io) format.
 
@@ -12,7 +15,8 @@ OpenCode, and 40+ agents that support the
 > gaya video yang bisa dipilih (`graph`, `minimal`, `dan-koe`, `kurzgesagt`,
 > `map-route`, `breakdown`, `low-poly`, `minecraft`, `stick-figure`, `zach`).
 > Install skill-nya, lalu minta agent membuat video — agent akan menyalin
-> starter project, mengisi props sesuai gaya, preview, dan render MP4.
+> starter project, merancang scene-nya sendiri dalam grammar gaya yang
+> dipilih (bukan meniru scene demo), preview, dan render MP4.
 > Semua gaya 1080×1920, 30 fps, frame-driven.
 
 > **Porting:** Isi repo ini di-porting dari
@@ -83,8 +87,10 @@ Use the graph style: Followers 1.2K … 100K over Jan–Sep, final 100000.
 ```
 
 The agent will copy `assets/starter/` into your project, register the
-compositions, fill props from `examples/scene-props/`, preview stills, and
-render. Humans can do the same by hand — see
+compositions, design the scene from the style's catalog grammar (own
+seed/palette/subject/words — example props in `examples/scene-props/`
+show field structure and two possible looks, not values to copy),
+preview stills, and render. Humans can do the same by hand — see
 [`skills/remotion-motion-graphic/SKILL.md`](skills/remotion-motion-graphic/SKILL.md).
 
 ## Use the starter without the skill
@@ -113,13 +119,13 @@ starter's `package.json`).
     └── remotion-motion-graphic/   ← the skill (single source of truth)
         ├── SKILL.md               ← agent instructions
         ├── references/
-        │   ├── style-catalog.md       per-style inputs + taste rules
+        │   ├── style-catalog.md       per-style grammars + design checklists
         │   ├── scene-schema.md        SceneProps fields/defaults/durations
         │   ├── remotion-rules.md      frame-driven rules, fonts, checks
         │   └── adding-a-style.md      how to add style #11
         ├── assets/starter/        ← copyable Remotion project (src/styles/*)
         │   └── public/fonts/          OFL fonts + licenses
-        └── examples/scene-props/  ← one valid props JSON per style
+        └── examples/scene-props/  ← two illustration props JSONs per style (demo + alt)
 ```
 
 ## Publishing this repo to GitHub (maintainer)

@@ -155,7 +155,8 @@ export const Kurzgesagt: React.FC<SceneProps> = ({lines, tag, seed, palette, bod
 
   const {rE, rM, planets, endY} = useMemo(() => {
     const rnd = mulberry32(seed ?? 11);
-    // Demo scene (no `bodies`): the 7 planets stacked Earth->Moon to scale.
+    // DEMO MODE ONLY (no `bodies`): the 7 planets stacked Earth->Moon to scale.
+    // Real videos must pass `bodies` (SKILL.md step 4, style catalog).
     // Generic mode: caller-supplied bodies scaled to fit the same stack.
     const src = demoScene
       ? RAW.map(([name, diameter, cols, labelColor]) => ({
@@ -226,11 +227,8 @@ export const Kurzgesagt: React.FC<SceneProps> = ({lines, tag, seed, palette, bod
 
   const t = frame / fps;
   const tp = T0 + Math.max(0, planets.length - 1) * STEP + 0.34;
-  const captions = lines.length > 0 ? lines : [
-    'Could every planet fit',
-    'between Earth and the Moon?',
-    'At its farthest, yes.',
-  ];
+  // Neutral placeholder only — real captions come from props (SKILL.md step 4).
+  const captions = lines.length > 0 ? lines : ['Your caption here', 'and then this.', 'Your payoff.'];
   const captionAt = (i: number) => {
     if (i === 0) return t >= 0.15 && t < 1.3;
     if (i === 1) return t >= 1.3 && t < tp;

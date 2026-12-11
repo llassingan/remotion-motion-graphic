@@ -45,8 +45,11 @@ export const Zach: React.FC<SceneProps> = ({lines, palette, seed}) => {
   const {fps} = useVideoConfig();
   const t = frame / fps;
 
-  const captions = lines.length > 0 ? lines : ['could ancient armour', 'stop an arrow?'];
-  const payoff = lines[2] ?? 'mostly.';
+  // Neutral placeholders only — real captions come from props (SKILL.md step 4).
+  // Note: the explorer/arrow silhouette is fixed demo dressing; the reusable
+  // part is the impact motion grammar (see style catalog, zach limits).
+  const captions = lines.length > 0 ? lines : ['could this work?', 'let us test it.'];
+  const payoff = lines[2] ?? 'yes.';
   const stage = t < 1.4 ? 0 : t < 2.45 ? 1 : 2;
 
   const impactAt = 2.45;

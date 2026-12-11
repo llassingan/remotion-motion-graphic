@@ -68,7 +68,8 @@ export const Minimal: React.FC<SceneProps> = ({lines, steps, light, palette, bac
       ? lerp(0, 2.1, intro / 0.38)
       : lerp(2.1, 1, easeOutCubic((intro - 0.38) / 0.62));
 
-  const captions = lines.length > 0 ? lines : ['every step feels small.', 'until you look back.'];
+  // Neutral placeholder only — real captions come from props (SKILL.md step 4).
+  const captions = lines.length > 0 ? lines : ['your line here.', 'your payoff here.'];
   const showSecond = frame >= tp;
 
   const orbitDraw = easeOutCubic(range(frame, tp + 0.05 * fps, tp + 0.6 * fps));

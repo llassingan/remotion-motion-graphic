@@ -133,6 +133,8 @@ export const MapRoute: React.FC<SceneProps> = ({
     return out.sort((a, b) => a.x + a.z - (b.x + b.z));
   }, [seed]);
 
+  // DEMO FALLBACK ONLY: ROUTE below is the demo route. Real videos must
+  // pass `routePoints` (and usually `mapLabels`) — SKILL.md step 4.
   const routeData = routePoints && routePoints.length >= 2 ? routePoints : ROUTE;
   const routePts = routeData.map(([x, z]) => proj(x, z));
   const drawP = easeInOutSine(range(frame, 0.35 * fps, 3.15 * fps));
@@ -171,7 +173,8 @@ export const MapRoute: React.FC<SceneProps> = ({
   const labels: {x: number; z: number; text: string; at: number}[] =
     mapLabels && mapLabels.length > 0
       ? mapLabels.map((l, i) => ({x: l.x, z: l.z, text: l.text, at: l.at ?? 0.2 + i * 0.3}))
-      : [
+      : // DEMO FALLBACK ONLY — pass `mapLabels` for real videos.
+        [
           {x: -30, z: 12, text: 'North Quay', at: 0.2},
           {x: -34, z: -46, text: 'Botanic Gardens', at: 0.5},
           {x: -4, z: -6, text: 'Market Hall', at: 0.8},

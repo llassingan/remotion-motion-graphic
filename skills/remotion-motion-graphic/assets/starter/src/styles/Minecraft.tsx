@@ -199,7 +199,8 @@ export const Minecraft: React.FC<SceneProps> = ({lines, seed, palette, subject})
   const sky = SKIES[(palette ?? 'day').toLowerCase()] ?? SKIES.day;
   const blocks = useMemo(() => getBlocks(buildName), [buildName]);
 
-  const captions = lines.length > 0 ? lines : ['block by block', 'home.'];
+  // Neutral placeholder only — real captions come from props (SKILL.md step 4).
+  const captions = lines.length > 0 ? lines : ['build it', 'done.'];
   const lit = t >= 2.7;
 
   const clouds = useMemo(() => {
@@ -367,7 +368,7 @@ export const Minecraft: React.FC<SceneProps> = ({lines, seed, palette, subject})
           opacity: t >= 2.7 ? 1 : 0,
         }}
       >
-        {captions[1] ?? 'home.'}
+        {captions[1] ?? 'done.'}
       </div>
     </AbsoluteFill>
   );
