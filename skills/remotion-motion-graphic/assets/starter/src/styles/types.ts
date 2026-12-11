@@ -13,6 +13,16 @@ export const STYLE_IDS = [
 
 export type StyleId = (typeof STYLE_IDS)[number];
 
+export type SceneBody = {
+  label: string;
+  /** Relative diameter; bodies are scaled to fit the frame together. */
+  size: number;
+  colors: string[];
+  labelColor?: string;
+  bands?: boolean;
+  rings?: boolean;
+};
+
 export type SceneProps = {
   style: StyleId;
   lines: string[];
@@ -48,6 +58,16 @@ export type SceneProps = {
   prev: string;
   next: string;
   snow: boolean;
+  // generic style controls (optional; styles that don't use them ignore them)
+  palette?: string;
+  subject?: string;
+  vehicle?: string;
+  background?: string;
+  foreground?: string;
+  bodies?: SceneBody[];
+  routePoints?: [number, number][];
+  mapLabels?: {text: string; x: number; z: number; at?: number}[];
+  layerColors?: string[];
 };
 
 export const DEFAULT_SCENE: SceneProps = {
@@ -86,6 +106,9 @@ export const DEFAULT_SCENE: SceneProps = {
   prev: 'EBISU',
   next: 'HARAJUKU',
   snow: true,
+  palette: 'dusk',
+  subject: 'dog',
+  vehicle: 'train',
 };
 
 export const STYLE_META: Record<

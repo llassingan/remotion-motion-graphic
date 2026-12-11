@@ -139,30 +139,60 @@ const PlanetSvg: React.FC<{
   );
 };
 
-export const Kurzgesagt: React.FC<SceneProps> = ({lines, tag}) => {
+type KsPalette = {stops: [string, string, string]; haze: string; base: string};
+
+const KS_PALETTES: Record<string, KsPalette> = {
+  space: {stops: ['#140c3f', '#0c0830', '#26103f'], haze: '#3a1f86', base: '#0d0930'},
+  violet: {stops: ['#2b1055', '#1b0830', '#3b0f4f'], haze: '#7b2ff7', base: '#1b0830'},
+  teal: {stops: ['#04242e', '#062f3a', '#0a2e3d'], haze: '#0e7490', base: '#062f3a'},
+};
+
+export const Kurzgesagt: React.FC<SceneProps> = ({lines, tag, seed, palette, bodies}) => {
+  const pal = KS_PALETTES[(palette ?? 'space').toLowerCase()] ?? KS_PALETTES.space;
+  const demoScene = !bodies || bodies.length === 0;
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
 
   const {rE, rM, planets, endY} = useMemo(() => {
-    const rnd = mulberry32(11);
-    const KM = (Y1 - Y0) / 406700;
-    const earthR = 6371 * KM;
-    const moonR = 1737 * KM;
-    let y = Y0 + earthR;
-    const list: Planet[] = RAW.map(([name, diameter, cols, labelColor], i) => {
-      const r = (diameter / 2) * KM;
+    const rnd = mulberry32(seed ?? 11);
+    // Demo scene (no `bodies`): the 7 planets stacked Earth->Moon to scale.
+    // Generic mode: caller-supplied bodies scaled to fit the same stack.
+    const src = demoScene
+      ? RAW.map(([name, diameter, cols, labelColor]) => ({
+          name,
+          diameter,
+          cols: [...cols],
+          labelColor,
+          bands: cols.length > 2,
+          rings: name === 'Saturn',
+        }))
+      : bodies!.map((b) => ({
+          name: b.label,
+          diameter: b.size,
+          cols: b.colors.length > 0 ? b.colors : ['#cccccc'],
+          labelColor: b.labelColor ?? b.colors[0] ?? '#cccccc',
+          bands: b.bands ?? b.colors.length > 2,
+          rings: b.rings ?? false,
+        }));
+    const total = src.reduce((s, b) => s + b.diameter, 0) || 1;
+    const KM = demoScene ? (Y1 - Y0) / 406700 : ((Y1 - Y0) * 0.92) / total;
+    const earthR = demoScene ? 6371 * KM : 0;
+    const moonR = demoScene ? 1737 * KM : 0;
+    let y = demoScene ? Y0 + earthR : Y0 + ((Y1 - Y0 - total * KM) / 2);
+    const list: Planet[] = src.map((b, i) => {
+      const r = (b.diameter / 2) * KM;
       const cy = y + r;
       y += 2 * r;
       return {
-        name,
+        name: b.name,
         r,
         cy,
-        cols: [...cols],
-        labelColor,
+        cols: b.cols,
+        labelColor: b.labelColor,
         side: i % 2 ? 1 : -1,
         time: T0 + i * STEP,
-        bands: cols.length > 2,
-        rings: name === 'Saturn',
+        bands: b.bands,
+        rings: b.rings,
         blobs: Array.from({length: 5}, () => ({
           dx: (rnd() - 0.3) * 1.2,
           dy: (rnd() - 0.5) * 1.4,
@@ -172,10 +202,10 @@ export const Kurzgesagt: React.FC<SceneProps> = ({lines, tag}) => {
       };
     });
     return {rE: earthR, rM: moonR, planets: list, endY: y};
-  }, []);
+  }, [seed, bodies, demoScene]);
 
   const stars = useMemo(() => {
-    const rnd = mulberry32(11);
+    const rnd = mulberry32(seed ?? 11);
     const dots = Array.from({length: 170}, (_, i) => ({
       x: rnd() * 1080,
       y: rnd() * 1920,
@@ -192,10 +222,10 @@ export const Kurzgesagt: React.FC<SceneProps> = ({lines, tag}) => {
       phase: rnd() * Math.PI * 2,
     }));
     return {dots, sparkles};
-  }, []);
+  }, [seed]);
 
   const t = frame / fps;
-  const tp = T0 + 6 * STEP + 0.34;
+  const tp = T0 + Math.max(0, planets.length - 1) * STEP + 0.34;
   const captions = lines.length > 0 ? lines : [
     'Could every planet fit',
     'between Earth and the Moon?',
@@ -214,16 +244,16 @@ export const Kurzgesagt: React.FC<SceneProps> = ({lines, tag}) => {
   const gy1 = Y1 - rM - 3;
 
   return (
-    <AbsoluteFill style={{backgroundColor: '#0d0930'}}>
+    <AbsoluteFill style={{backgroundColor: pal.base}}>
       <svg width={1080} height={1920} viewBox="0 0 1080 1920">
         <defs>
           <linearGradient id="ks-bg" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#140c3f" />
-            <stop offset="0.55" stopColor="#0c0830" />
-            <stop offset="1" stopColor="#26103f" />
+            <stop offset="0" stopColor={pal.stops[0]} />
+            <stop offset="0.55" stopColor={pal.stops[1]} />
+            <stop offset="1" stopColor={pal.stops[2]} />
           </linearGradient>
           <radialGradient id="ks-haze" cx="0.5" cy="0.55" r="0.6">
-            <stop offset="0" stopColor="#3a1f86" stopOpacity="0.45" />
+            <stop offset="0" stopColor={pal.haze} stopOpacity="0.45" />
             <stop offset="1" stopColor="#3a1f86" stopOpacity="0" />
           </radialGradient>
           <filter id="ks-glow" x="-1" y="-1" width="3" height="3">
@@ -276,6 +306,8 @@ export const Kurzgesagt: React.FC<SceneProps> = ({lines, tag}) => {
             opacity={t >= 0.2 ? 0.75 : 0}
           />
 
+          {demoScene && (
+          <>
           <PlanetSvg
             id="earth"
             cx={540}
@@ -297,6 +329,8 @@ export const Kurzgesagt: React.FC<SceneProps> = ({lines, tag}) => {
             rings={false}
             blobs={[]}
           />
+          </>
+          )}
 
           {planets.map((p) => {
             const q = 1 - popAt(p.time);
@@ -320,6 +354,7 @@ export const Kurzgesagt: React.FC<SceneProps> = ({lines, tag}) => {
             );
           })}
 
+          {demoScene && (
           <path
             d={`M478,${gy0} h-16 V${gy1} h16`}
             fill="none"
@@ -328,6 +363,7 @@ export const Kurzgesagt: React.FC<SceneProps> = ({lines, tag}) => {
             strokeLinecap="round"
             opacity={t >= tp ? 1 : 0}
           />
+          )}
         </g>
       </svg>
 
@@ -335,6 +371,7 @@ export const Kurzgesagt: React.FC<SceneProps> = ({lines, tag}) => {
         {text: 'Earth', x: 580, y: Y0, color: '#2f8cff', side: 'right' as const, at: 0.2},
         {text: 'Moon, 406,700 km away', x: 580, y: Y1, color: '#8d7dff', side: 'right' as const, at: 0.25},
       ].map((tagData) => {
+        if (!demoScene) return null;
         const p = popAt(tagData.at);
         return (
           <div
@@ -364,6 +401,7 @@ export const Kurzgesagt: React.FC<SceneProps> = ({lines, tag}) => {
 
       {(() => {
         const big = planets[3];
+        if (!demoScene || !big) return null;
         const p = popAt(big.time + 0.2);
         return (
           <div
@@ -390,6 +428,7 @@ export const Kurzgesagt: React.FC<SceneProps> = ({lines, tag}) => {
       })()}
       {(() => {
         const saturn = planets[4];
+        if (!demoScene || !saturn) return null;
         const p = popAt(saturn.time + 0.2);
         return (
           <div
@@ -415,6 +454,7 @@ export const Kurzgesagt: React.FC<SceneProps> = ({lines, tag}) => {
         );
       })()}
       {(() => {
+        if (!demoScene) return null;
         const p = popAt(T0 + 2 * STEP + 0.2);
         return (
           <div
@@ -441,6 +481,7 @@ export const Kurzgesagt: React.FC<SceneProps> = ({lines, tag}) => {
       })()}
 
       {(() => {
+        if (!demoScene) return null;
         const p = popAt(tp + 0.08);
         return (
           <div
@@ -465,6 +506,36 @@ export const Kurzgesagt: React.FC<SceneProps> = ({lines, tag}) => {
           </div>
         );
       })()}
+
+      {!demoScene &&
+        planets.map((p) => {
+          const lp = popAt(p.time + 0.2);
+          const right = p.side > 0;
+          return (
+            <div
+              key={p.name}
+              style={{
+                position: 'absolute',
+                left: right ? Math.min(540 + p.r + 26, 880) : Math.max(540 - p.r - 26, 200),
+                top: p.cy,
+                background: p.labelColor,
+                color: '#ffffff',
+                fontFamily: FONT.poppins,
+                fontWeight: 600,
+                fontSize: 27,
+                lineHeight: 1,
+                padding: '8px 18px 10px',
+                borderRadius: 12,
+                whiteSpace: 'nowrap',
+                transform: `translate(${right ? '0' : '-100%'}, -50%) scale(${lp})`,
+                transformOrigin: right ? '0 50%' : '100% 50%',
+                visibility: lp > 0 ? 'visible' : 'hidden',
+              }}
+            >
+              {p.name}
+            </div>
+          );
+        })}
 
       <div
         style={{

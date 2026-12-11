@@ -27,7 +27,16 @@ const PALETTE: Record<BlockType, {top: string; left: string; right: string}> = {
   trunk: {top: '#6d4c2c', left: '#553a20', right: '#402b16'},
 };
 
-const BLOCKS = (() => {
+const toSortedBlocks = (map: Map<string, BlockType>): Block[] =>
+  [...map.entries()]
+    .map(([k, type]) => {
+      const [x, y, z] = k.split(',').map(Number);
+      return {x, y, z, type, order: 0};
+    })
+    .sort((a, b) => a.y - b.y || a.x + a.z - (b.x + b.z))
+    .map((b, i) => ({...b, order: i}));
+
+const buildCottage = (): Block[] => {
   const map = new Map<string, BlockType>();
   const key = (x: number, y: number, z: number) => `${x},${y},${z}`;
   const set = (x: number, y: number, z: number, type: BlockType) =>
@@ -61,14 +70,78 @@ const BLOCKS = (() => {
 
   for (let y = 5; y <= 7; y++) set(4, y, 0, 'stone');
 
-  return [...map.entries()]
-    .map(([k, type]) => {
-      const [x, y, z] = k.split(',').map(Number);
-      return {x, y, z, type, order: 0};
-    })
-    .sort((a, b) => a.y - b.y || a.x + a.z - (b.x + b.z))
-    .map((b, i) => ({...b, order: i}));
-})();
+  return toSortedBlocks(map);
+};
+
+const buildTower = (): Block[] => {
+  const map = new Map<string, BlockType>();
+  const key = (x: number, y: number, z: number) => `${x},${y},${z}`;
+  const set = (x: number, y: number, z: number, type: BlockType) => map.set(key(x, y, z), type);
+  for (let x = 0; x <= 2; x++) for (let z = 0; z <= 2; z++) set(x, 0, z, 'planks');
+  for (let y = 1; y <= 5; y++) {
+    for (let x = 0; x <= 2; x++) {
+      for (let z = 0; z <= 2; z++) {
+        if (x !== 1 && z !== 1) set(x, y, z, 'planks');
+      }
+    }
+    for (const [x, z] of [[0, 0], [2, 0], [0, 2], [2, 2]] as const) set(x, y, z, 'log');
+  }
+  set(1, 1, 2, 'door');
+  set(1, 2, 2, 'door');
+  set(0, 3, 2, 'glass');
+  set(2, 3, 1, 'glass');
+  set(1, 4, 0, 'glass');
+  for (let x = 0; x <= 2; x++) for (let z = 0; z <= 2; z++) set(x, 6, z, 'stone');
+  for (const [x, z] of [[1, 1], [0, 1], [2, 1], [1, 0], [1, 2]] as const) set(x, 7, z, 'stone');
+  set(1, 8, 1, 'glass');
+  return toSortedBlocks(map);
+};
+
+const buildTree = (): Block[] => {
+  const map = new Map<string, BlockType>();
+  const key = (x: number, y: number, z: number) => `${x},${y},${z}`;
+  const set = (x: number, y: number, z: number, type: BlockType) => map.set(key(x, y, z), type);
+  for (let x = -1; x <= 4; x++) {
+    for (let z = -1; z <= 4; z++) {
+      if (x === -1 || x === 4 || z === -1 || z === 4) set(x, 0, z, 'leaves');
+    }
+  }
+  for (let y = 0; y <= 4; y++) {
+    for (const x of [1, 2]) for (const z of [1, 2]) set(x, y, z, 'log');
+  }
+  for (let x = 0; x <= 3; x++) {
+    for (let z = 0; z <= 3; z++) {
+      const corner = (x === 0 || x === 3) && (z === 0 || z === 3);
+      if (!corner) set(x, 5, z, 'leaves');
+      set(x, 6, z, 'leaves');
+    }
+  }
+  for (const x of [1, 2]) for (const z of [1, 2]) set(x, 7, z, 'leaves');
+  set(1, 8, 1, 'leaves');
+  set(2, 8, 2, 'leaves');
+  return toSortedBlocks(map);
+};
+
+const getBlocks = (build: string): Block[] =>
+  build === 'tower' ? buildTower() : build === 'tree' ? buildTree() : buildCottage();
+
+const SKIES: Record<string, {stops: [string, string, string]; hills: string[]; dirt: [string, string]}> = {
+  day: {
+    stops: ['#6ea7f0', '#86b3f5', '#b9d4f7'],
+    hills: ['#79b354', '#6aa348', '#5a8f3c', '#4d7c32', '#456f2c'],
+    dirt: ['#8a5a30', '#7a4d28'],
+  },
+  sunset: {
+    stops: ['#3b2a63', '#e88a5a', '#f7c98a'],
+    hills: ['#8a6248', '#75523c', '#5f4230', '#4c3426', '#3d2a1e'],
+    dirt: ['#6b4630', '#593a28'],
+  },
+  night: {
+    stops: ['#050914', '#101a33', '#22334e'],
+    hills: ['#1d3a2a', '#18301f', '#12261a', '#0d1d14', '#09180f'],
+    dirt: ['#3d3226', '#33291f'],
+  },
+};
 
 const DECOR: Block[] = (() => {
   const out: Block[] = [];
@@ -117,16 +190,20 @@ const Cube: React.FC<{
   );
 };
 
-export const Minecraft: React.FC<SceneProps> = ({lines}) => {
+export const Minecraft: React.FC<SceneProps> = ({lines, seed, palette, subject}) => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
   const t = frame / fps;
+
+  const buildName = subject === 'tower' || subject === 'tree' ? subject : 'cottage';
+  const sky = SKIES[(palette ?? 'day').toLowerCase()] ?? SKIES.day;
+  const blocks = useMemo(() => getBlocks(buildName), [buildName]);
 
   const captions = lines.length > 0 ? lines : ['block by block', 'home.'];
   const lit = t >= 2.7;
 
   const clouds = useMemo(() => {
-    const rnd = mulberry32(4);
+    const rnd = mulberry32(seed ?? 4);
     return Array.from({length: 7}, () => ({
       x: rnd() * 1200 - 100,
       y: 150 + rnd() * 320,
@@ -134,16 +211,16 @@ export const Minecraft: React.FC<SceneProps> = ({lines}) => {
       h: 26 + rnd() * 22,
       speed: 4 + rnd() * 8,
     }));
-  }, []);
+  }, [seed]);
 
   return (
     <AbsoluteFill style={{backgroundColor: '#86b3f5', overflow: 'hidden'}}>
       <svg width={1080} height={1920} viewBox="0 0 1080 1920" shapeRendering="crispEdges">
         <defs>
           <linearGradient id="mc-sky" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#6ea7f0" />
-            <stop offset="0.7" stopColor="#86b3f5" />
-            <stop offset="1" stopColor="#b9d4f7" />
+            <stop offset="0" stopColor={sky.stops[0]} />
+            <stop offset="0.7" stopColor={sky.stops[1]} />
+            <stop offset="1" stopColor={sky.stops[2]} />
           </linearGradient>
           <filter id="mc-glow" x="-0.5" y="-0.5" width="2" height="2">
             <feGaussianBlur stdDeviation="6" result="b" />
@@ -164,15 +241,15 @@ export const Minecraft: React.FC<SceneProps> = ({lines}) => {
         ))}
 
         {/* terraced hill */}
-        <polygon points="0,1500 180,1460 360,1490 560,1450 760,1490 940,1455 1080,1485 1080,1920 0,1920" fill="#79b354" />
-        <polygon points="0,1560 200,1530 420,1565 660,1525 880,1560 1080,1530 1080,1920 0,1920" fill="#6aa348" />
-        <polygon points="0,1650 240,1620 500,1660 760,1618 1000,1655 1080,1630 1080,1920 0,1920" fill="#5a8f3c" />
-        <polygon points="0,1760 280,1730 560,1770 840,1728 1080,1760 1080,1920 0,1920" fill="#4d7c32" />
-        <polygon points="0,1860 1080,1860 1080,1920 0,1920" fill="#456f2c" />
+        <polygon points="0,1500 180,1460 360,1490 560,1450 760,1490 940,1455 1080,1485 1080,1920 0,1920" fill={sky.hills[0]} />
+        <polygon points="0,1560 200,1530 420,1565 660,1525 880,1560 1080,1530 1080,1920 0,1920" fill={sky.hills[1]} />
+        <polygon points="0,1650 240,1620 500,1660 760,1618 1000,1655 1080,1630 1080,1920 0,1920" fill={sky.hills[2]} />
+        <polygon points="0,1760 280,1730 560,1770 840,1728 1080,1760 1080,1920 0,1920" fill={sky.hills[3]} />
+        <polygon points="0,1860 1080,1860 1080,1920 0,1920" fill={sky.hills[4]} />
 
         {/* dirt sides */}
-        <polygon points="0,1560 200,1530 420,1565 660,1525 880,1560 1080,1530 1080,1580 880,1600 660,1568 420,1605 200,1572 0,1600" fill="#8a5a30" />
-        <polygon points="0,1650 240,1620 500,1660 760,1618 1000,1655 1080,1630 1080,1680 1000,1700 760,1665 500,1708 240,1668 0,1698" fill="#7a4d28" />
+        <polygon points="0,1560 200,1530 420,1565 660,1525 880,1560 1080,1530 1080,1580 880,1600 660,1568 420,1605 200,1572 0,1600" fill={sky.dirt[0]} />
+        <polygon points="0,1650 240,1620 500,1660 760,1618 1000,1655 1080,1630 1080,1680 1000,1700 760,1665 500,1708 240,1668 0,1698" fill={sky.dirt[1]} />
 
         {/* flowers */}
         {[
@@ -193,14 +270,14 @@ export const Minecraft: React.FC<SceneProps> = ({lines}) => {
           <Cube key={`d-${i}`} x={b.x} y={b.y} z={b.z} type={b.type} offsetY={0} opacity={0.95} />
         ))}
 
-        {/* house shadow */}
+        {/* build shadow */}
         {(() => {
-          const c = isoPoint(2.5, 1.5, 0);
+          const c = buildName === 'tower' ? isoPoint(1, 1, 0) : buildName === 'tree' ? isoPoint(1.5, 1.5, 0) : isoPoint(2.5, 1.5, 0);
           return <ellipse cx={c.x} cy={c.y + 8} rx={210} ry={46} fill="#2f4a22" opacity={0.22} />;
         })()}
 
-        {/* cottage */}
-        {BLOCKS.map((b) => {
+        {/* build (cottage demo / tower / tree via subject) */}
+        {blocks.map((b) => {
           const start = (0.18 + b.order * 0.012) * fps;
           const p = easeOutBack(range(frame, start, start + 0.38 * fps), 1.5);
           if (p <= 0) return null;
@@ -217,8 +294,8 @@ export const Minecraft: React.FC<SceneProps> = ({lines}) => {
           );
         })}
 
-        {/* chimney smoke */}
-        {t >= 2.9 &&
+        {/* chimney smoke (cottage only) */}
+        {buildName === 'cottage' && t >= 2.9 &&
           Array.from({length: 6}, (_, i) => {
             const top = isoPoint(4.5, 0.5, 8);
             const q = clamp((t - 2.9 - i * 0.09) / 1.4);

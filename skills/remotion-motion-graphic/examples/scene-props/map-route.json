@@ -32,7 +32,7 @@
   "dark": false,
   "steps": 5,
   "depth": 9,
-  "seed": 5,
+  "seed": 7,
   "light": false,
   "tag": "They all fit",
   "destination": "Iron Yard Gym",
@@ -71,5 +71,64 @@
   "sign": "SHIBUYA",
   "prev": "EBISU",
   "next": "HARAJUKU",
-  "snow": true
+  "snow": true,
+  "palette": "light",
+  "routePoints": [
+    [
+      -24,
+      16
+    ],
+    [
+      -24,
+      0
+    ],
+    [
+      -8,
+      0
+    ],
+    [
+      -8,
+      -16
+    ],
+    [
+      8,
+      -16
+    ],
+    [
+      8,
+      -32
+    ]
+  ],
+  "mapLabels": [
+    {
+      "text": "North Quay",
+      "x": -30,
+      "z": 12,
+      "at": 0.2
+    },
+    {
+      "text": "Botanic Gardens",
+      "x": -34,
+      "z": -46,
+      "at": 0.5
+    },
+    {
+      "text": "Market Hall",
+      "x": -4,
+      "z": -6,
+      "at": 0.8
+    },
+    {
+      "text": "Elm Park",
+      "x": 24,
+      "z": -20,
+      "at": 1.1
+    },
+    {
+      "text": "The Canal",
+      "x": 22,
+      "z": 12,
+      "at": 1.4
+    }
+  ]
 }

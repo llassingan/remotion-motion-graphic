@@ -7,10 +7,86 @@ import {mulberry32, range} from './util';
 const W = 360;
 const H = 640;
 
-export const LowPoly: React.FC<SceneProps> = ({lines, sign, prev, next, snow}) => {
+// The STYLE is the pixel canvas (360x640 scaled 3x), flat polygon layers,
+// dither overlay and yellow stroke captions. The station/dog/train below are
+// one demo scene ("waiting dog"): palette, seed, subject and vehicle vary it.
+type LpPalette = {
+  sky: [string, string, string];
+  ridgeFar: string;
+  ridgeNear: string;
+  platformTop: string;
+  platformBottom: string;
+  shadeA: string;
+  shadeB: string;
+  edge: string;
+  edgeDark: string;
+  lamp: string;
+  star: string;
+  starOpacity: number;
+};
+
+const PALETTES: Record<string, LpPalette> = {
+  dusk: {
+    sky: ['#241d3b', '#6f4b63', '#dfa06b'],
+    ridgeFar: '#463a52',
+    ridgeNear: '#5a4a60',
+    platformTop: '#7d6a58',
+    platformBottom: '#4a3c33',
+    shadeA: '#3d3129',
+    shadeB: '#2c241f',
+    edge: '#e2b84f',
+    edgeDark: '#8a6a1f',
+    lamp: '#ffd9a0',
+    star: '#f1eee5',
+    starOpacity: 0.7,
+  },
+  day: {
+    sky: ['#3f83cc', '#79aede', '#cfe9f8'],
+    ridgeFar: '#5f7f9f',
+    ridgeNear: '#77936b',
+    platformTop: '#8d7c68',
+    platformBottom: '#5f5145',
+    shadeA: '#4c4036',
+    shadeB: '#3a312a',
+    edge: '#e2b84f',
+    edgeDark: '#8a6a1f',
+    lamp: '#fff0a8',
+    star: '#ffffff',
+    starOpacity: 0,
+  },
+  night: {
+    sky: ['#040814', '#0e1830', '#22334e'],
+    ridgeFar: '#18243c',
+    ridgeNear: '#24334e',
+    platformTop: '#41495e',
+    platformBottom: '#252a37',
+    shadeA: '#1b2029',
+    shadeB: '#14171f',
+    edge: '#c9a24a',
+    edgeDark: '#7a6224',
+    lamp: '#ffe6b8',
+    star: '#eaf2ff',
+    starOpacity: 0.9,
+  },
+};
+
+const ridgePoints = (
+  rnd: () => number,
+  xs: number[],
+  minY: number,
+  maxY: number,
+  bottom: number,
+) =>
+  `${xs.map((x) => `${x},${Math.round(minY + rnd() * (maxY - minY))}`).join(' ')} ${W},${bottom} 0,${bottom}`;
+
+export const LowPoly: React.FC<SceneProps> = ({lines, sign, prev, next, snow, seed, palette, subject, vehicle}) => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
   const t = frame / fps;
+
+  const pal = PALETTES[(palette ?? 'dusk').toLowerCase()] ?? PALETTES.dusk;
+  const showSubject = (subject ?? 'dog') !== 'none';
+  const showVehicle = (vehicle ?? 'train') !== 'none';
 
   const captions = lines.length > 0 ? lines : ['he waited every day', 'for almost 10 years'];
   const showSecond = t >= 2.6;
@@ -18,20 +94,38 @@ export const LowPoly: React.FC<SceneProps> = ({lines, sign, prev, next, snow}) =
   const trainT = range(t, 1.2, 2.67);
   const trainX = -320 + trainT * 760;
 
+  // Seeded background: ridge silhouettes, stars and lamp position vary per
+  // video, so two renders with different `seed` never share a backdrop.
+  const scene = React.useMemo(() => {
+    const rnd = mulberry32(seed ?? 5);
+    return {
+      ridgeFar: ridgePoints(rnd, [0, 55, 110, 165, 220, 275, 320, 360], 225, 305, 405),
+      ridgeNear: ridgePoints(rnd, [0, 70, 140, 210, 280, 360], 295, 345, 472),
+      stars: Array.from({length: 42}, () => ({
+        x: rnd() * W,
+        y: rnd() * 270,
+        s: 1 + rnd() * 2,
+        o: 0.25 + rnd() * 0.75,
+      })),
+      lampX: 50 + rnd() * 260,
+      lampY: 295 + rnd() * 35,
+    };
+  }, [seed]);
+
   const flakes = React.useMemo(() => {
-    const rnd = mulberry32(9);
+    const rnd = mulberry32((seed ?? 5) + 9000);
     return Array.from({length: 46}, () => ({
       x: rnd() * W,
       y: rnd() * H,
       speed: 18 + rnd() * 30,
       r: 0.8 + rnd() * 1.4,
     }));
-  }, []);
+  }, [seed]);
 
   const snowOn = snow && t >= 2.6;
 
   return (
-    <AbsoluteFill style={{backgroundColor: '#3a2a1f', overflow: 'hidden'}}>
+    <AbsoluteFill style={{backgroundColor: pal.platformBottom, overflow: 'hidden'}}>
       <div
         style={{
           position: 'absolute',
@@ -47,13 +141,13 @@ export const LowPoly: React.FC<SceneProps> = ({lines, sign, prev, next, snow}) =
         <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} shapeRendering="crispEdges">
           <defs>
             <linearGradient id="lp-sky" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="#241d3b" />
-              <stop offset="0.45" stopColor="#6f4b63" />
-              <stop offset="1" stopColor="#dfa06b" />
+              <stop offset="0" stopColor={pal.sky[0]} />
+              <stop offset="0.45" stopColor={pal.sky[1]} />
+              <stop offset="1" stopColor={pal.sky[2]} />
             </linearGradient>
             <linearGradient id="lp-platform" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="#7d6a58" />
-              <stop offset="1" stopColor="#4a3c33" />
+              <stop offset="0" stopColor={pal.platformTop} />
+              <stop offset="1" stopColor={pal.platformBottom} />
             </linearGradient>
             <pattern id="lp-dither" width="2" height="2" patternUnits="userSpaceOnUse">
               <rect width="1" height="1" fill="#000000" />
@@ -62,23 +156,29 @@ export const LowPoly: React.FC<SceneProps> = ({lines, sign, prev, next, snow}) =
 
           <rect width={W} height={H} fill="url(#lp-sky)" />
 
-          {/* distant ridge */}
-          <polygon points="0,300 70,240 120,285 190,225 260,290 320,250 360,285 360,400 0,400" fill="#463a52" />
-          <polygon points="0,340 90,300 160,335 240,295 310,340 360,315 360,430 0,430" fill="#5a4a60" />
+          {/* seeded stars (pixel squares; invisible in the day palette) */}
+          {pal.starOpacity > 0 &&
+            scene.stars.map((s, i) => (
+              <rect key={i} x={s.x} y={s.y} width={s.s} height={s.s} fill={pal.star} opacity={s.o * pal.starOpacity} />
+            ))}
 
-          {/* lamp glow */}
-          <circle cx={70} cy={310} r={42} fill="#ffd9a0" opacity={0.18} />
-          <circle cx={70} cy={310} r={8} fill="#ffe6b8" opacity={0.85} />
+          {/* seeded distant ridges */}
+          <polygon points={scene.ridgeFar} fill={pal.ridgeFar} />
+          <polygon points={scene.ridgeNear} fill={pal.ridgeNear} />
+
+          {/* lamp glow (seeded position) */}
+          <circle cx={scene.lampX} cy={scene.lampY} r={42} fill={pal.lamp} opacity={0.18} />
+          <circle cx={scene.lampX} cy={scene.lampY} r={8} fill={pal.lamp} opacity={0.85} />
 
           {/* platform */}
           <polygon points="0,470 360,470 360,640 0,640" fill="url(#lp-platform)" />
-          <polygon points="0,470 360,470 360,480 0,480" fill="#c9a24a" />
-          <rect x={0} y={474} width={360} height={4} fill="#e2b84f" />
+          <polygon points="0,470 360,470 360,480 0,480" fill={pal.edgeDark} />
+          <rect x={0} y={474} width={360} height={4} fill={pal.edge} />
           {Array.from({length: 18}, (_, i) => (
-            <rect key={i} x={8 + i * 20} y={474} width={9} height={4} fill="#8a6a1f" />
+            <rect key={i} x={8 + i * 20} y={474} width={9} height={4} fill={pal.edgeDark} />
           ))}
-          <polygon points="0,486 360,486 360,640 0,640" fill="#3d3129" opacity={0.55} />
-          <polygon points="0,560 360,560 360,640 0,640" fill="#2c241f" opacity={0.5} />
+          <polygon points="0,486 360,486 360,640 0,640" fill={pal.shadeA} opacity={0.55} />
+          <polygon points="0,560 360,560 360,640 0,640" fill={pal.shadeB} opacity={0.5} />
 
           {/* station sign */}
           <g transform="translate(28 58)">
@@ -113,7 +213,8 @@ export const LowPoly: React.FC<SceneProps> = ({lines, sign, prev, next, snow}) =
             <polygon points="82,54 88,54 85,48" fill="#f1eee5" />
           </g>
 
-          {/* dog */}
+          {/* subject — demo variant "dog"; subject="none" renders the bare scene */}
+          {showSubject && (
           <g transform="translate(200 425)">
             {/* shadow */}
             <ellipse cx={16} cy={62} rx={34} ry={7} fill="#000" opacity={0.25} />
@@ -143,9 +244,10 @@ export const LowPoly: React.FC<SceneProps> = ({lines, sign, prev, next, snow}) =
               </>
             )}
           </g>
+          )}
 
-          {/* train */}
-          {t >= 1.2 && t <= 2.8 && (
+          {/* vehicle — demo variant "train"; vehicle="none" hides it */}
+          {showVehicle && t >= 1.2 && t <= 2.8 && (
             <g transform={`translate(${trainX} 300)`}>
               <rect x={0} y={0} width={330} height={170} rx={6} fill="#23262c" />
               <rect x={0} y={10} width={330} height={24} fill="#3a3e46" />

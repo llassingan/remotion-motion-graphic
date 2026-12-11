@@ -42,18 +42,76 @@ const ROUTE: [number, number][] = [
   [8, -32],
 ];
 
+type MrPalette = {
+  bg: string;
+  park: [string, string];
+  blockL: [string, string];
+  blockR: [string, string];
+  top: string;
+  topStroke: string;
+  river: [string, string];
+  shine: string;
+  label: string;
+  labelStroke: string;
+};
+
+const MR_PALETTES: Record<string, MrPalette> = {
+  light: {
+    bg: '#eef0f1',
+    park: ['#9fc98a', '#b2d69c'],
+    blockL: ['#d9dde0', '#d2d7da'],
+    blockR: ['#eef1f2', '#e6eaec'],
+    top: '#ffffff',
+    topStroke: '#dfe4e7',
+    river: ['#bcd8ea', '#9cc4de'],
+    shine: '#d8ebf5',
+    label: '#77797c',
+    labelStroke: '#ffffff',
+  },
+  dark: {
+    bg: '#0e1420',
+    park: ['#2e5d3a', '#3a6b46'],
+    blockL: ['#2a3446', '#232c3d'],
+    blockR: ['#3a465c', '#323e52'],
+    top: '#46536b',
+    topStroke: '#57657f',
+    river: ['#14425e', '#0e3249'],
+    shine: '#1d5a7a',
+    label: '#aab6c8',
+    labelStroke: '#0e1420',
+  },
+  sunset: {
+    bg: '#f7e3c8',
+    park: ['#c98a5a', '#b57a4d'],
+    blockL: ['#e8c9a8', '#dfbd97'],
+    blockR: ['#f7e3c8', '#efdcbc'],
+    top: '#fff3df',
+    topStroke: '#e8c9a8',
+    river: ['#e88a5a', '#c96a4a'],
+    shine: '#f7b267',
+    label: '#7a5a44',
+    labelStroke: '#f7e3c8',
+  },
+};
+
 export const MapRoute: React.FC<SceneProps> = ({
   destination,
   minutes,
   distance,
   unit,
   accent,
+  seed,
+  palette,
+  background,
+  routePoints,
+  mapLabels,
 }) => {
+  const pal = MR_PALETTES[(palette ?? 'light').toLowerCase()] ?? MR_PALETTES.light;
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
 
   const buildings = useMemo(() => {
-    const rnd = mulberry32(7);
+    const rnd = mulberry32(seed ?? 7);
     const out: Building[] = [];
     for (let x = -40; x <= 32; x += 8) {
       for (let z = -88; z <= 24; z += 8) {
@@ -73,9 +131,10 @@ export const MapRoute: React.FC<SceneProps> = ({
       }
     }
     return out.sort((a, b) => a.x + a.z - (b.x + b.z));
-  }, []);
+  }, [seed]);
 
-  const routePts = ROUTE.map(([x, z]) => proj(x, z));
+  const routeData = routePoints && routePoints.length >= 2 ? routePoints : ROUTE;
+  const routePts = routeData.map(([x, z]) => proj(x, z));
   const drawP = easeInOutSine(range(frame, 0.35 * fps, 3.15 * fps));
   const {points: drawn, tip} = slicePolyline(routePts, drawP);
 
@@ -94,7 +153,7 @@ export const MapRoute: React.FC<SceneProps> = ({
     y: 960 + (p.y - camY) * zoom,
   });
 
-  const dest = proj(8, -32);
+  const dest = proj(routeData[routeData.length - 1][0], routeData[routeData.length - 1][1]);
   const destScreen = screen(dest);
 
   const pinDrop = range(frame, 3.15 * fps, 3.45 * fps);
@@ -109,21 +168,24 @@ export const MapRoute: React.FC<SceneProps> = ({
 
   const cardPop = easeOutBack(range(frame, 3.5 * fps, 3.85 * fps), 2.2);
 
-  const labels: {x: number; z: number; text: string; at: number}[] = [
-    {x: -30, z: 12, text: 'North Quay', at: 0.2},
-    {x: -34, z: -46, text: 'Botanic Gardens', at: 0.5},
-    {x: -4, z: -6, text: 'Market Hall', at: 0.8},
-    {x: 24, z: -20, text: 'Elm Park', at: 1.1},
-    {x: 22, z: 12, text: 'The Canal', at: 1.4},
-  ];
+  const labels: {x: number; z: number; text: string; at: number}[] =
+    mapLabels && mapLabels.length > 0
+      ? mapLabels.map((l, i) => ({x: l.x, z: l.z, text: l.text, at: l.at ?? 0.2 + i * 0.3}))
+      : [
+          {x: -30, z: 12, text: 'North Quay', at: 0.2},
+          {x: -34, z: -46, text: 'Botanic Gardens', at: 0.5},
+          {x: -4, z: -6, text: 'Market Hall', at: 0.8},
+          {x: 24, z: -20, text: 'Elm Park', at: 1.1},
+          {x: 22, z: 12, text: 'The Canal', at: 1.4},
+        ];
 
   return (
-    <AbsoluteFill style={{backgroundColor: '#eef0f1', fontFamily: FONT.inter}}>
+    <AbsoluteFill style={{backgroundColor: background || pal.bg, fontFamily: FONT.inter}}>
       <svg width={1080} height={1920} viewBox="0 0 1080 1920">
         <defs>
           <linearGradient id="mr-river" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#bcd8ea" />
-            <stop offset="1" stopColor="#9cc4de" />
+            <stop offset="0" stopColor={pal.river[0]} />
+            <stop offset="1" stopColor={pal.river[1]} />
           </linearGradient>
         </defs>
 
@@ -149,7 +211,7 @@ export const MapRoute: React.FC<SceneProps> = ({
             ]
               .map((p) => `${p.x},${p.y}`)
               .join(' ')}
-            fill="#d8ebf5"
+            fill={pal.shine}
             opacity={0.7}
           />
 
@@ -166,7 +228,7 @@ export const MapRoute: React.FC<SceneProps> = ({
                 <polygon
                   key={i}
                   points={top.map((p) => `${p.x},${p.y}`).join(' ')}
-                  fill={b.tone > 0.5 ? '#9fc98a' : '#b2d69c'}
+                  fill={b.tone > 0.5 ? pal.park[0] : pal.park[1]}
                   opacity={0.95}
                 />
               );
@@ -187,16 +249,16 @@ export const MapRoute: React.FC<SceneProps> = ({
               <g key={i}>
                 <polygon
                   points={left.map((p) => `${p.x},${p.y}`).join(' ')}
-                  fill={b.tone > 0.5 ? '#d9dde0' : '#d2d7da'}
+                  fill={b.tone > 0.5 ? pal.blockL[0] : pal.blockL[1]}
                 />
                 <polygon
                   points={right.map((p) => `${p.x},${p.y}`).join(' ')}
-                  fill={b.tone > 0.5 ? '#eef1f2' : '#e6eaec'}
+                  fill={b.tone > 0.5 ? pal.blockR[0] : pal.blockR[1]}
                 />
                 <polygon
                   points={top.map((p) => `${p.x},${p.y}`).join(' ')}
-                  fill="#ffffff"
-                  stroke="#dfe4e7"
+                  fill={pal.top}
+                  stroke={pal.topStroke}
                   strokeWidth={1}
                 />
               </g>
@@ -213,14 +275,14 @@ export const MapRoute: React.FC<SceneProps> = ({
                 x={p.x}
                 y={p.y}
                 textAnchor="middle"
-                fill="#77797c"
+                fill={pal.label}
                 opacity={o}
                 style={{
                   fontFamily: FONT.inter,
                   fontWeight: 600,
                   fontSize: 27,
                   paintOrder: 'stroke',
-                  stroke: '#ffffff',
+                  stroke: pal.labelStroke,
                   strokeWidth: 6,
                   letterSpacing: '0.01em',
                 }}

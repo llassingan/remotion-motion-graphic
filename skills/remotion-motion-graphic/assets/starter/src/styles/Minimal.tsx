@@ -2,15 +2,16 @@ import React from 'react';
 import {AbsoluteFill, useCurrentFrame, useVideoConfig} from 'remotion';
 import {FONT} from './fonts';
 import type {SceneProps} from './types';
-import {clamp, easeOutCubic, lerp, range} from './util';
+import {clamp, easeOutCubic, isDarkHex, lerp, range} from './util';
 
-export const Minimal: React.FC<SceneProps> = ({lines, steps, light}) => {
+export const Minimal: React.FC<SceneProps> = ({lines, steps, light, palette, background, foreground}) => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
 
-  const bg = light ? '#ffffff' : '#000000';
-  const fg = light ? '#111111' : '#f4f4f4';
-  const soft = light ? '#555555' : '#bdbdbd';
+  const isLight = background ? !isDarkHex(background) : palette === 'light' ? true : palette === 'dark' ? false : light;
+  const bg = background || (isLight ? '#ffffff' : '#000000');
+  const fg = foreground || (isLight ? '#111111' : '#f4f4f4');
+  const soft = isLight ? '#555555' : '#bdbdbd';
 
   const N = Math.round(clamp(steps, 3, 7));
   const LX = 137;

@@ -36,7 +36,7 @@
   "dark": false,
   "steps": 5,
   "depth": 9,
-  "seed": 5,
+  "seed": 11,
   "light": false,
   "tag": "They all fit",
   "destination": "Iron Yard Gym",
@@ -75,5 +75,6 @@
   "sign": "SHIBUYA",
   "prev": "EBISU",
   "next": "HARAJUKU",
-  "snow": true
+  "snow": true,
+  "palette": "space"
 }

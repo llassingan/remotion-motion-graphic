@@ -90,7 +90,8 @@ Import `./styles/fonts` in `Root.tsx` so fonts load for every composition.
 ### 4. Fill the props
 
 Copy `examples/scene-props/<style>.json` into the project (e.g. `props/`)
-and edit. Props files must contain **all 28 fields** (Zod-validated);
+and edit. Props files must contain **all 28 required fields**
+(Zod-validated; a few generic controls such as `palette` are optional);
 unused fields are ignored. Key fields per style are in
 `references/scene-schema.md`. Respect per-style text limits — short lines
 stay on one line; long lines are the #1 visual bug.

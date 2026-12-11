@@ -2,9 +2,45 @@ import React from 'react';
 import {AbsoluteFill, useCurrentFrame, useVideoConfig} from 'remotion';
 import {FONT} from './fonts';
 import type {SceneProps} from './types';
-import {clamp, easeInCubic, easeOutCubic, lerp, range} from './util';
+import {clamp, easeInCubic, easeOutCubic, lerp, mulberry32, range} from './util';
 
-export const Zach: React.FC<SceneProps> = ({lines}) => {
+type ZachPalette = {
+  sky: [string, string, string];
+  ground: [string, string];
+  mesaFar: string;
+  mesaNear: string;
+  sun: string;
+  bg: string;
+};
+
+const ZACH_PALETTES: Record<string, ZachPalette> = {
+  desert: {
+    sky: ['#f7d08a', '#e88a5a', '#b8563f'],
+    ground: ['#d9a15f', '#a76f3d'],
+    mesaFar: '#b8644a',
+    mesaNear: '#cf7a58',
+    sun: '#ffe3a3',
+    bg: '#e8b47a',
+  },
+  sunset: {
+    sky: ['#2b1b4d', '#b8563f', '#e88a5a'],
+    ground: ['#8a5a3d', '#5f3d2a'],
+    mesaFar: '#4a2f45',
+    mesaNear: '#6b3f4a',
+    sun: '#ffb26b',
+    bg: '#b8563f',
+  },
+  night: {
+    sky: ['#040814', '#101a33', '#22334e'],
+    ground: ['#22334e', '#141c2e'],
+    mesaFar: '#18243c',
+    mesaNear: '#24334e',
+    sun: '#eaf2ff',
+    bg: '#101a33',
+  },
+};
+
+export const Zach: React.FC<SceneProps> = ({lines, palette, seed}) => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
   const t = frame / fps;
@@ -21,19 +57,34 @@ export const Zach: React.FC<SceneProps> = ({lines}) => {
   const hit = clamp((t - impactAt) / 0.6);
   const shake = t > impactAt ? Math.sin((t - impactAt) * 60) * 12 * Math.exp(-(t - impactAt) * 6) : 0;
 
+  const pal = ZACH_PALETTES[(palette ?? 'desert').toLowerCase()] ?? ZACH_PALETTES.desert;
+  const mesas = React.useMemo(() => {
+    const rnd = mulberry32(seed ?? 5);
+    const t1 = Math.round(740 + rnd() * 180);
+    const t2 = Math.round(820 + rnd() * 160);
+    const t3 = Math.round(700 + rnd() * 180);
+    const t4 = Math.round(790 + rnd() * 150);
+    return {
+      leftFar: `-40,1180 -40,${t1} 130,${t1} 170,${t1 + 80} 260,${t1 + 80} 290,1180`,
+      leftNear: `-40,1180 -40,${t2} 90,${t2} 114,${t2 + 60} 184,${t2 + 60} 210,1180`,
+      rightFar: `760,1180 760,${t3} 910,${t3} 940,${t3 + 90} 1030,${t3 + 90} 1060,1180`,
+      rightNear: `800,1180 800,${t4} 910,${t4} 934,${t4 + 70} 1000,${t4 + 70} 1024,1180`,
+    };
+  }, [seed]);
+
   return (
-    <AbsoluteFill style={{backgroundColor: '#e8b47a', overflow: 'hidden'}}>
+    <AbsoluteFill style={{backgroundColor: pal.bg, overflow: 'hidden'}}>
       <div style={{position: 'absolute', inset: 0, transform: `translate(${shake}px ${shake * 0.6}px)`}}>
         <svg width={1100} height={1940} viewBox="0 0 1100 1940" style={{position: 'absolute', left: -10, top: -10}}>
           <defs>
             <linearGradient id="z-sky" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="#f7d08a" />
-              <stop offset="0.55" stopColor="#e88a5a" />
-              <stop offset="1" stopColor="#b8563f" />
+              <stop offset="0" stopColor={pal.sky[0]} />
+              <stop offset="0.55" stopColor={pal.sky[1]} />
+              <stop offset="1" stopColor={pal.sky[2]} />
             </linearGradient>
             <linearGradient id="z-ground" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="#d9a15f" />
-              <stop offset="1" stopColor="#a76f3d" />
+              <stop offset="0" stopColor={pal.ground[0]} />
+              <stop offset="1" stopColor={pal.ground[1]} />
             </linearGradient>
             <linearGradient id="z-armor" x1="0" y1="0" x2="1" y2="1">
               <stop offset="0" stopColor="#dfe3e6" />
@@ -47,18 +98,18 @@ export const Zach: React.FC<SceneProps> = ({lines}) => {
           </defs>
 
           <rect width={1100} height={1940} fill="url(#z-sky)" />
-          <circle cx={860} cy={420} r={150} fill="#ffe3a3" opacity={0.9} />
-          <circle cx={860} cy={420} r={220} fill="#ffe3a3" opacity={0.18} />
+          <circle cx={860} cy={420} r={150} fill={pal.sun} opacity={0.9} />
+          <circle cx={860} cy={420} r={220} fill={pal.sun} opacity={0.18} />
 
-          {/* mesas */}
-          <path d="M-40,1180 V820 h170 l40,80 h90 l30,280Z" fill="#b8644a" />
-          <path d="M-40,1180 V900 h130 l24,60 h70 l26,220Z" fill="#cf7a58" opacity={0.8} />
-          <path d="M760,1180 V760 h150 l30,90 h90 l30,330Z" fill="#a95442" />
-          <path d="M800,1180 V840 h110 l24,70 h66 l24,270Z" fill="#c46a4f" opacity={0.85} />
+          {/* mesas (seeded silhouettes) */}
+          <polygon points={mesas.leftFar} fill={pal.mesaFar} />
+          <polygon points={mesas.leftNear} fill={pal.mesaNear} opacity={0.8} />
+          <polygon points={mesas.rightFar} fill={pal.mesaFar} />
+          <polygon points={mesas.rightNear} fill={pal.mesaNear} opacity={0.85} />
 
           {/* ground */}
           <rect x={0} y={1160} width={1100} height={780} fill="url(#z-ground)" />
-          <path d="M0,1200 Q260,1160 540,1200 T1100,1190 V1240 Q800,1200 540,1240 T0,1230Z" fill="#e3b273" opacity={0.7} />
+          <path d="M0,1200 Q260,1160 540,1200 T1100,1190 V1240 Q800,1200 540,1240 T0,1230Z" fill={pal.ground[0]} opacity={0.7} />
           {Array.from({length: 10}, (_, i) => (
             <ellipse key={i} cx={80 + i * 110} cy={1300 + (i % 4) * 90} rx={60} ry={12} fill="#8a5a30" opacity={0.16} />
           ))}
