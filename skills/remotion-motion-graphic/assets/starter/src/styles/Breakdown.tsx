@@ -88,16 +88,23 @@ export const Breakdown: React.FC<SceneProps> = ({
             };
 
             if (i === 0) {
+              // Empty/missing layer colour keeps the glass look; a colour
+              // turns this slab into a generic opaque layer.
               return (
                 <div
                   key={i}
                   style={{
                     ...base,
-                    background:
-                      'linear-gradient(135deg, rgba(255,255,255,.30), rgba(255,255,255,.04) 55%, rgba(255,255,255,.16))',
-                    border: '2px solid rgba(255,255,255,.72)',
+                    background: lc || 'linear-gradient(135deg, rgba(255,255,255,.30), rgba(255,255,255,.04) 55%, rgba(255,255,255,.16))',
+                    border: lc ? '2px solid rgba(0,0,0,.25)' : '2px solid rgba(255,255,255,.72)',
                   }}
                 />
+              );
+            }
+            if (i === 1 && lc) {
+              // Recoloured screen slot: generic slab, no demo clock/wallpaper.
+              return (
+                <div key={i} style={{...base, background: lc, border: '3px solid rgba(0,0,0,.3)'}} />
               );
             }
             if (i === 1) {

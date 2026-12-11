@@ -85,10 +85,14 @@ export const LowPoly: React.FC<SceneProps> = ({lines, sign, prev, next, snow, se
   const t = frame / fps;
 
   const pal = PALETTES[(palette ?? 'dusk').toLowerCase()] ?? PALETTES.dusk;
-  const showSubject = (subject ?? 'dog') !== 'none';
-  const showVehicle = (vehicle ?? 'train') !== 'none';
+  // No preset is forced when omitted: an empty platform is the neutral
+  // start. Choose subject/vehicle per video (demo uses dog + train via
+  // explicit OVERRIDES in Root.tsx — see SKILL.md).
+  const showSubject = subject === 'dog';
+  const showVehicle = vehicle === 'train';
 
-  const captions = lines.length > 0 ? lines : ['he waited every day', 'for almost 10 years'];
+  // Neutral placeholder only — real captions come from props (SKILL.md step 4).
+  const captions = lines.length > 0 ? lines : ['your caption here', 'and then this'];
   const showSecond = t >= 2.6;
 
   const trainT = range(t, 1.2, 2.67);

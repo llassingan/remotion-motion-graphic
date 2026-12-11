@@ -57,13 +57,16 @@ case 'my-style':
   return <MyStyle {...props} />;
 ```
 
-## 4. Add demo content
+## 4. Add demo illustrations (labelled, never defaults)
 
 - `src/Root.tsx`: add an `OVERRIDES` entry so the per-style composition and
-  folder demo show real content:
-  `'my-style': {lines: ['…']}`.
+  folder demo illustrate the grammar with one concrete scene:
+  `'my-style': {lines: ['…']}`. Keep the `DEMO ILLUSTRATIONS ONLY` comment
+  accurate — overrides are preview content, not shipping defaults, and
+  `DEFAULT_SCENE` fallbacks for the new style must stay neutral
+  placeholders, never demo words.
 - `src/StyleReel.tsx`: same override pattern (the reel reuses the same demo
-  content per style).
+  illustration per style).
 
 The per-style `<Composition>` and folder entry are generated from
 `STYLE_IDS`, so no other `Root.tsx` change is needed. `StyleShowcase`
@@ -72,10 +75,12 @@ when `durationSeconds` is `0`.
 
 ## 5. Document + example
 
-- `references/style-catalog.md`: add a section (look, best for, inputs,
-  taste rules).
-- `examples/scene-props/my-style.json`: a complete valid props file
-  (copy the closest style's file and edit).
+- `references/style-catalog.md`: add a section following the existing
+  shape — grammar, design-a-new-scene levers, inputs, demo illustration,
+  limits.
+- `examples/scene-props/my-style.json` **and** `my-style-alt.json`: two
+  complete valid props files with visibly different looks (copy the
+  closest style's files for structure, then design two different scenes).
 
 ## 6. Verify
 

@@ -70,14 +70,20 @@ export type SceneProps = {
   layerColors?: string[];
 };
 
+// Neutral placeholders, NOT suggested content. They exist so every style
+// renders something editable in Studio before real props are supplied.
+// Never ship these values: design each video's own label/values/lines/
+// destination/sign from the user's brief (see SKILL.md, step 4). Demo
+// illustrations live explicitly in Root.tsx / StyleReel.tsx OVERRIDES and
+// examples/scene-props/<style>.json — also not shipping material.
 export const DEFAULT_SCENE: SceneProps = {
   style: 'graph',
   lines: [],
   durationSeconds: 4,
-  label: 'Followers',
-  values: [1.2, 2.1, 3.4, 5, 9, 24, 51, 78, 100],
-  labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep'],
-  final: 100000,
+  label: 'Your metric',
+  values: [10, 25, 40, 65, 100],
+  labels: ['A', 'B', 'C', 'D', 'E'],
+  final: 100,
   prefix: '',
   suffix: '',
   decimals: 0,
@@ -86,29 +92,28 @@ export const DEFAULT_SCENE: SceneProps = {
   depth: 9,
   seed: 5,
   light: false,
-  tag: 'They all fit',
-  destination: 'Iron Yard Gym',
+  tag: 'Your payoff',
+  destination: 'Your destination',
   minutes: 9,
   distance: 2.8,
   unit: 'km',
   accent: '#2f7cf6',
-  title: 'Phone',
-  subtitle: 'Exploded view',
+  title: 'Object',
+  subtitle: 'Inside look',
   breakdownLabels: [
-    ['Cover glass', 'toughened · 0.6 mm'],
-    ['OLED display', '6.3 in · 120 Hz'],
-    ['Titanium frame', 'grade 5 · 7.8 mm'],
-    ['Logic board', '3 nm chip · 8 GB'],
-    ['Battery', '3,582 mAh'],
-    ['Back glass', 'matte · magnet ring'],
+    ['Layer 1', 'short note'],
+    ['Layer 2', 'short note'],
+    ['Layer 3', 'short note'],
+    ['Layer 4', 'short note'],
+    ['Layer 5', 'short note'],
+    ['Layer 6', 'short note'],
   ],
-  sign: 'SHIBUYA',
-  prev: 'EBISU',
-  next: 'HARAJUKU',
-  snow: true,
-  palette: 'dusk',
-  subject: 'dog',
-  vehicle: 'train',
+  sign: 'STATION',
+  prev: 'PREV',
+  next: 'NEXT',
+  snow: false,
+  // palette/subject/vehicle intentionally unset: each style falls back to
+  // its own neutral default, and the designer must choose per video.
 };
 
 export const STYLE_META: Record<
@@ -135,7 +140,7 @@ export const STYLE_META: Record<
   },
   kurzgesagt: {
     name: 'Kurzgesagt',
-    blurb: 'Flat-vector space, planets to scale, bright tags.',
+    blurb: 'Flat-vector space, bodies to scale, bright tags.',
     duration: 4,
     background: '#0d0930',
   },
@@ -147,7 +152,7 @@ export const STYLE_META: Record<
   },
   breakdown: {
     name: 'Breakdown',
-    blurb: 'Exploded phone layers with numbered leader lines.',
+    blurb: 'Exploded layers with numbered leader lines.',
     duration: 4.6,
     background: '#0b0c0e',
   },
@@ -159,7 +164,7 @@ export const STYLE_META: Record<
   },
   minecraft: {
     name: 'Minecraft',
-    blurb: 'A voxel cottage builds itself block by block.',
+    blurb: 'A voxel build assembles itself block by block.',
     duration: 4.2,
     background: '#86b3f5',
   },

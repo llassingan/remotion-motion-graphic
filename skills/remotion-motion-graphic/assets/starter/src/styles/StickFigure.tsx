@@ -149,8 +149,9 @@ export const StickFigure: React.FC<SceneProps> = ({lines, palette, subject, seed
   const {fps} = useVideoConfig();
   const t = frame / fps;
 
-  const captions = lines.length > 0 ? lines : ['why did pirates', 'wear eye patches?'];
-  const payoff = lines[2] ?? 'to see in the dark.';
+  // Neutral placeholders only — real captions come from props (SKILL.md step 4).
+  const captions = lines.length > 0 ? lines : ['your question here', 'goes here?'];
+  const payoff = lines[2] ?? 'your payoff.';
   const stage = t < 1.35 ? 0 : t < 2.55 ? 1 : 2;
 
   const bob = Math.sin(t * 2.4) * 5;
@@ -158,7 +159,8 @@ export const StickFigure: React.FC<SceneProps> = ({lines, palette, subject, seed
   const glow = clamp((t - 2.6) / 0.4);
 
   const pal = SF_PALETTES[(palette ?? 'day').toLowerCase()] ?? SF_PALETTES.day;
-  const chars = CHAR_PRESETS[subject ?? 'pirates'] ?? CHAR_PRESETS.pirates;
+  // No cast forced when omitted: neutral `duo` (pirates is demo-only dressing).
+  const chars = CHAR_PRESETS[subject ?? 'duo'] ?? CHAR_PRESETS.duo;
   const clouds = React.useMemo(() => {
     const rnd = mulberry32(seed ?? 5);
     return Array.from({length: 3}, () => ({x: 80 + rnd() * 760, y: 210 + rnd() * 180, s: 0.6 + rnd() * 0.6}));

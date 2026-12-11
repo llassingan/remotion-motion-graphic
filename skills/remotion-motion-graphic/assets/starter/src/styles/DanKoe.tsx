@@ -93,7 +93,8 @@ export const DanKoe: React.FC<SceneProps> = ({lines, depth, seed, light, palette
     if (k < 1 || s.d === DEPTH - 1) tips.push({x: ex, y: ey, d: s.d});
   });
 
-  const captions = lines.length > 0 ? lines : ['one choice.', 'then the next.'];
+  // Neutral placeholder only — real captions come from props (SKILL.md step 4).
+  const captions = lines.length > 0 ? lines : ['your line here.', 'your payoff here.'];
   const showSecond = frame >= TP * fps;
 
   return (
